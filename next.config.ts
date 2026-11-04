@@ -56,6 +56,17 @@ const nextConfig: NextConfig = {
         source: "/:path*",
         headers: securityHeaders,
       },
+      // Private, token-gated review pages. Listed AFTER the global rule so
+      // these values win for the same keys (Referrer-Policy especially: the
+      // token is in the URL and must never leak via Referer).
+      ...["/review/:path*", "/api/review/:path*"].map((source) => ({
+        source,
+        headers: [
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Cache-Control", value: "private, no-store, max-age=0" },
+        ],
+      })),
     ];
   },
   async redirects() {

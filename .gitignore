@@ -59,3 +59,7 @@ content/case-study-taxonomy-proposals*.json
 
 # stray render export accidentally dropped into public/videos (the demo/hero mp4s here ARE committed on purpose)
 /public/videos/SEQ-TemiCoker-90sec-v1.mp4
+
+# Private review-page drafts and seed content (never commit — repo is public)
+Claude outputs/
+.review-content/
