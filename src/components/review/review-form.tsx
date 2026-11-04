@@ -271,7 +271,13 @@ export default function ReviewForm({
       const body = document.querySelector(".rvw-body");
       if (!body) return;
       const r = body.getBoundingClientRect();
-      setNavHidden(!(r.top < 200 && r.bottom > 200));
+      // The frame panel runs full width, under the fixed menu — fade the menu
+      // out while the two overlap vertically.
+      const frame = document.getElementById("rvw-frame")?.getBoundingClientRect();
+      const menu = document.querySelector(".rvw-sidenav")?.getBoundingClientRect();
+      const overlapsFrame =
+        !!frame && !!menu && frame.top < menu.bottom && frame.bottom > menu.top;
+      setNavHidden(!(r.top < 200 && r.bottom > 200) || overlapsFrame);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();

@@ -28,14 +28,9 @@
 }
 
 /* ── Frame panel (cs-gate) ── */
-/* Inside the body the frame spans columns 2–7: clear of the fixed sidenav
-   (column 1) and centred on the cols 3–6 reading column. Same column math
-   as .cs-sidenav's max-width. */
-.rvw-frame {
-  --rvw-col: calc((100vw - 2 * var(--margin) - 7 * var(--gutter)) / 8);
-  margin: 96px calc(var(--margin) + var(--rvw-col) + var(--gutter)) 0;
-  scroll-margin-top: 80px;
-}
+/* Full-width panel, like the case-study gate. The fixed section menu fades
+   out while the panel passes beneath it (see onScroll in review-form.tsx). */
+.rvw-frame { margin-top: 96px; scroll-margin-top: 80px; }
 .rvw-frame h2.cs-gate-lbl { font-weight: 400; }
 .rvw-frame-quote { margin: 0; }
 
@@ -114,9 +109,14 @@
 
 /* ── Groups + prompts ── */
 .rvw-group { margin-top: 40px; }
+/* Named sub-categories (e.g. The Bets → Film and theater) get clear air
+   between them so each reads as its own block. */
+.rvw-group:has(.rvw-group-name) { margin-top: 64px; }
+.rvw-group:has(.rvw-group-name) + .rvw-group:has(.rvw-group-name) { margin-top: 88px; }
+.rvw-group .rvw-group-name { padding-bottom: 4px; }
 .rvw-group-name { grid-column: 3 / 7; color: var(--black); }
 .rvw-group-name + * { margin-top: 0; }
-.rvw-group .cb-grid + .cb-grid { margin-top: 12px; }
+.rvw-group .cb-grid + .cb-grid { margin-top: 16px; }
 .rvw-prompts { grid-column: 3 / 7; list-style: none; border-top: 1px solid var(--border); }
 /* Question rows sit on a solid page-colored ground so the decorative column
    lines (.grid-overlay) don't run through the text. */
