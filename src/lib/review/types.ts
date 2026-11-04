@@ -31,7 +31,15 @@ export type ReviewContent = {
     quote: string;
     points: { title: string; body: string }[];
   };
+  /** Preamble under the "Where I most need your read" heading. */
+  asksIntro?: string;
   asks: { id: string; text: string }[];
+  /** Section above the first topic: what the topics are + how to mark them. */
+  topicsIntro?: {
+    title: string;
+    body?: string;
+    how?: { term: string; body: string }[];
+  };
   topics: ReviewTopic[];
   submit?: { title?: string; body?: string };
 };

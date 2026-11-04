@@ -74,7 +74,7 @@ export default function ReviewForm({
   const [submitError, setSubmitError] = useState(false);
   const [openNotes, setOpenNotes] = useState<Record<string, boolean>>({});
   const [showNotice, setShowNotice] = useState(false);
-  const [activeId, setActiveId] = useState("rvw-frame");
+  const [activeId, setActiveId] = useState("rvw-asks");
   const [navHidden, setNavHidden] = useState(true);
 
   const stateRef = useRef(state);
@@ -241,8 +241,9 @@ export default function ReviewForm({
 
   const navItems = useMemo(
     () => [
-      { id: "rvw-frame", label: "The frame" },
       { id: "rvw-asks", label: "Where I need your read" },
+      { id: "rvw-frame", label: "The frame" },
+      ...(content.topicsIntro ? [{ id: "rvw-how", label: "How to mark" }] : []),
       ...content.topics.map((t, i) => ({
         id: `rvw-t-${t.id}`,
         label: t.title,
@@ -250,7 +251,7 @@ export default function ReviewForm({
       })),
       { id: "rvw-send", label: "Send" },
     ],
-    [content.topics, counts]
+    [content.topics, content.topicsIntro, counts]
   );
 
   // ── Scroll-spy (mirrors CaseStudySidenav) ──
@@ -352,22 +353,6 @@ export default function ReviewForm({
         )}
       </section>
 
-      {/* ── The frame (cs-gate panel) ── */}
-      <section id="rvw-frame" className="cs-gate rvw-frame" aria-labelledby="rvw-frame-lbl">
-        <div className="cs-gate-content">
-          <h2 id="rvw-frame-lbl" className="cs-gate-lbl">{content.frame.label}</h2>
-          <blockquote className="cs-gate-title rvw-frame-quote">{content.frame.quote}</blockquote>
-        </div>
-        <div className="cs-gate-features">
-          {content.frame.points.map((p) => (
-            <div key={p.title} className="cs-gate-feat">
-              <div className="cs-gate-feat-title">{p.title}</div>
-              <div className="cs-gate-feat-desc">{p.body}</div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* ── Index: fixed sidenav on desktop ── */}
       <nav className={`cs-sidenav rvw-sidenav${navHidden ? " is-hidden" : ""}`} aria-label="Sections">
         {navItems.map((n) => {
@@ -424,6 +409,11 @@ export default function ReviewForm({
           <div className="cb-grid rvw-h2-row">
             <h2 id="rvw-asks-h" className="cb-h2">Where I most need your read</h2>
           </div>
+          {content.asksIntro && (
+            <div className="cb-grid rvw-about-row">
+              <p className="cb-p">{content.asksIntro}</p>
+            </div>
+          )}
           {content.asks.map((a, i) => (
             <div key={a.id} className="cb-grid rvw-ask">
               <div className="rvw-ask-inner">
@@ -442,6 +432,51 @@ export default function ReviewForm({
             </div>
           ))}
         </section>
+
+        {/* ── The frame (cs-gate panel) ── */}
+        <section id="rvw-frame" className="cs-gate rvw-frame" aria-labelledby="rvw-frame-lbl">
+          <div className="cs-gate-content">
+            <h2 id="rvw-frame-lbl" className="cs-gate-lbl">{content.frame.label}</h2>
+            <blockquote className="cs-gate-title rvw-frame-quote">{content.frame.quote}</blockquote>
+          </div>
+          <div className="cs-gate-features">
+            {content.frame.points.map((p) => (
+              <div key={p.title} className="cs-gate-feat">
+                <div className="cs-gate-feat-title">{p.title}</div>
+                <div className="cs-gate-feat-desc">{p.body}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── What the topics are + how to mark them ── */}
+        {content.topicsIntro && (
+          <section id="rvw-how" className="rvw-section" aria-labelledby="rvw-how-h">
+            <div className="cb-grid">
+              <span className="rvw-mono rvw-kicker">Before the topics</span>
+            </div>
+            <div className="cb-grid rvw-h2-row">
+              <h2 id="rvw-how-h" className="cb-h2">{content.topicsIntro.title}</h2>
+            </div>
+            {content.topicsIntro.body && (
+              <div className="cb-grid rvw-about-row">
+                <p className="cb-p">{content.topicsIntro.body}</p>
+              </div>
+            )}
+            {content.topicsIntro.how && content.topicsIntro.how.length > 0 && (
+              <div className="cb-grid rvw-how-row">
+                <dl className="rvw-how">
+                  {content.topicsIntro.how.map((h) => (
+                    <div key={h.term} className="rvw-how-item">
+                      <dt className="rvw-mono">{h.term}</dt>
+                      <dd>{h.body}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </section>
+        )}
 
         {/* ── Opening + topics ── */}
         {content.topics.map((t, ti) => (
