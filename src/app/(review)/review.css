@@ -1,0 +1,189 @@
+/* ============================================
+   PRIVATE REVIEW PAGE (/review/[token])
+   Built on the case-study page system: .cs-header, .cs-gate, .cs-sidenav,
+   .cb-grid, .cb-h2, .cb-p from globals.css. Everything here is `rvw-`
+   prefixed (NOT `rv-` — `.rv` is the global reveal-animation class).
+   Light theme only, like the public site.
+   ============================================ */
+
+/* ── Top bar (reuses .nav + .nav-logo) ── */
+.rvw-bar-right { display: inline-flex; align-items: center; gap: 20px; min-width: 0; }
+.rvw-bar-label,
+.rvw-status {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--light); white-space: nowrap;
+}
+.rvw-bar-label { color: var(--black); }
+.rvw-status.is-error { color: #b03a2e; white-space: normal; text-align: right; }
+
+/* ── Header spacing (no back link, so pull title up a little) ── */
+.rvw-header { padding-top: 140px; }
+.rvw-notice-row { margin-top: 32px; }
+.rvw-notice {
+  grid-column: 3 / 7;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 10px 10px 16px; border: 1px solid var(--border); border-radius: 4px;
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mid); line-height: 1.5;
+}
+
+/* ── Frame panel (cs-gate) ── */
+.rvw-frame { margin-top: 72px; scroll-margin-top: 80px; }
+.rvw-frame h2.cs-gate-lbl { font-weight: 400; }
+.rvw-frame-quote { margin: 0; }
+
+/* ── Desktop sidenav (cs-sidenav) with counts ── */
+.rvw-sidenav a { width: 100%; }
+.rvw-nav-label { flex: 1; min-width: 0; }
+.rvw-nav-count { color: var(--light); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+.rvw-sidenav a.active .rvw-nav-count { color: var(--black); }
+.rvw-sidenav a.is-done .nav-dot { background: var(--border); }
+.rvw-sidenav a.active.is-done .nav-dot { background: var(--black); }
+
+/* ── Mobile index (hidden on desktop, where the sidenav takes over) ── */
+.rvw-mindex-row { display: none; }
+.rvw-mindex { grid-column: 1; border-top: 1px solid var(--black); padding-top: 16px; }
+.rvw-mindex ol { list-style: none; margin-top: 12px; }
+.rvw-mindex a {
+  display: flex; justify-content: space-between; gap: 16px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-family: var(--sans); font-size: 15px; color: var(--black);
+}
+
+/* ── Shared atoms ── */
+.rvw-mono {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--light); font-weight: 400;
+}
+.rvw-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.rvw-textarea {
+  display: block; width: 100%; min-height: 64px; resize: vertical;
+  font-family: var(--sans); font-size: 15px; line-height: 1.6; color: var(--black);
+  background: var(--white); border: 1px solid var(--border); border-radius: 4px;
+  padding: 12px 14px; transition: border-color .2s;
+}
+.rvw-textarea:hover { border-color: var(--light); }
+.rvw-textarea:focus { outline: none; border-color: var(--black); }
+
+/* Visible keyboard focus for every control on the page */
+.rvw-body .btn:focus-visible,
+.rvw-bar .btn:focus-visible,
+.rvw-notice .btn:focus-visible,
+.rvw-sidenav a:focus-visible,
+.rvw-mindex a:focus-visible,
+.rvw-textarea:focus-visible {
+  outline: 2px solid var(--black); outline-offset: 2px;
+}
+.rvw-section h2:focus,
+.rvw-frame h2:focus { outline: none; }
+
+/* ── Sections ── */
+.rvw-section { scroll-margin-top: 80px; padding-top: 96px; }
+.rvw-body > .rvw-section:first-of-type { padding-top: 32px; }
+.rvw-kicker { grid-column: 3 / 7; display: flex; justify-content: space-between; gap: 16px; color: var(--black); }
+.rvw-kicker-count { color: var(--light); font-variant-numeric: tabular-nums; }
+.rvw-h2-row { margin-top: 16px; }
+.rvw-h2-row .cb-h2 {
+  font-weight: 300; font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -.035em; line-height: 1.1;
+}
+.rvw-about-row { margin-top: 16px; }
+
+/* ── Asks ── */
+.rvw-ask { margin-top: 32px; }
+.rvw-h2-row + .rvw-ask { margin-top: 40px; }
+.rvw-ask-inner { grid-column: 3 / 7; display: flex; flex-direction: column; gap: 12px; }
+.rvw-ask-q {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0;
+  font-family: var(--sans); font-size: 17px; line-height: 1.5; color: var(--black);
+}
+.rvw-ask-num {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--light);
+  padding-top: 5px;
+}
+.rvw-ask .rvw-textarea { margin-left: 32px; width: calc(100% - 32px); }
+
+/* ── Groups + prompts ── */
+.rvw-group { margin-top: 40px; }
+.rvw-group-name { grid-column: 3 / 7; color: var(--black); }
+.rvw-group-name + * { margin-top: 0; }
+.rvw-group .cb-grid + .cb-grid { margin-top: 12px; }
+.rvw-prompts { grid-column: 3 / 7; list-style: none; border-top: 1px solid var(--border); }
+.rvw-prompt {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px;
+  align-items: start; padding: 20px 0; border-bottom: 1px solid var(--border);
+}
+.rvw-q {
+  font-family: var(--sans); font-size: 17px; line-height: 1.5; color: var(--black);
+  padding-top: 2px;
+}
+.rvw-prompt.is-cut .rvw-q { color: var(--light); }
+.rvw-tag {
+  display: inline-block; vertical-align: 2px; margin-left: 10px;
+  font-family: var(--mono); font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--mid); padding: 3px 7px; border: 1px solid var(--border); border-radius: 3px;
+  white-space: nowrap;
+}
+.rvw-ctl { display: flex; align-items: center; gap: 8px; }
+.rvw-verdicts { display: inline-flex; }
+.rvw-verdict { border-radius: 0; margin-left: -1px; }
+.rvw-verdict:first-child { border-radius: 4px 0 0 4px; margin-left: 0; }
+.rvw-verdict:last-child { border-radius: 0 4px 4px 0; }
+.rvw-verdict:hover { position: relative; z-index: 1; }
+.rvw-verdict[aria-pressed="true"] {
+  position: relative; z-index: 2;
+  background: var(--black); color: var(--white); border-color: var(--black);
+}
+.rvw-note-btn { padding-left: 10px; padding-right: 10px; }
+.rvw-note-btn.has-note { color: var(--black); }
+.rvw-note { grid-column: 1 / -1; }
+.rvw-note[hidden] { display: none; }
+
+/* ── Topic note ── */
+.rvw-topic-note { margin-top: 32px; }
+.rvw-topic-note-inner { grid-column: 3 / 7; display: flex; flex-direction: column; gap: 10px; }
+
+/* ── Submit ── */
+.rvw-send-section { padding-bottom: 140px; }
+.rvw-send {
+  grid-column: 3 / 7; background: var(--white); border-radius: 4px;
+  padding: 40px; display: flex; flex-direction: column; gap: 16px;
+}
+.rvw-send-title {
+  font-family: var(--sans); font-weight: 300; font-size: clamp(28px, 3.4vw, 40px);
+  letter-spacing: -.035em; line-height: 1.1; color: var(--black);
+}
+.rvw-send-body { font-family: var(--sans); font-size: 17px; line-height: 1.6; color: var(--mid); }
+.rvw-send-meta { font-family: var(--sans); font-size: 14px; color: var(--light); }
+.rvw-send-actions { margin-top: 8px; }
+.rvw-send-actions .btn:disabled { opacity: .5; cursor: wait; }
+.rvw-send-status { font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--mid); min-height: 1.5em; }
+.rvw-send-status .is-error { color: #b03a2e; }
+
+/* ── Mobile (matches the case-study 900px breakpoint) ── */
+@media (max-width: 900px) {
+  .rvw-header { padding-top: 110px; }
+  .rvw-bar-label { display: none; }
+  .rvw-notice { grid-column: 1; }
+  .rvw-sidenav { display: none; }
+  .rvw-mindex-row { display: grid; }
+  .rvw-kicker,
+  .rvw-ask-inner,
+  .rvw-group-name,
+  .rvw-prompts,
+  .rvw-topic-note-inner,
+  .rvw-send { grid-column: 1; }
+  .rvw-section { padding-top: 72px; }
+  .rvw-prompt { grid-template-columns: minmax(0, 1fr); }
+  .rvw-ask-q { grid-template-columns: 28px minmax(0, 1fr); }
+  .rvw-ask .rvw-textarea { margin-left: 0; width: 100%; }
+  .rvw-send { padding: 28px 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rvw-sidenav,
+  .rvw-textarea,
+  .rvw-body .btn { transition: none; }
+}

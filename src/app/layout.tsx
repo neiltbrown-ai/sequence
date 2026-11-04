@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import { PT_Mono } from "next/font/google";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import VercelAnalytics from "@/components/analytics/vercel-analytics";
 import { getAppUrl } from "@/lib/app-url";
 import "./globals.css";
@@ -60,8 +59,8 @@ export default function RootLayout({
     <html lang="en" className={`${geistSans.variable} ${ptMono.variable}`}>
       <body className="antialiased">
         {children}
+        {/* Vercel Analytics + Speed Insights (skips private /review paths) */}
         <VercelAnalytics />
-        <SpeedInsights />
       </body>
     </html>
   );
