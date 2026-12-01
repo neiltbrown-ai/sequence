@@ -1015,3 +1015,5 @@
   .ra-row--2 { grid-template-columns: minmax(0, 1fr); }
   .ra-card-head, .ra-add, .ra-conf { grid-template-columns: minmax(0, 1fr); }
 }
+.ra-was { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: var(--light); text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, .2); }
+[data-theme="dark"] .ra-was { text-decoration-color: rgba(255, 255, 255, .2); }

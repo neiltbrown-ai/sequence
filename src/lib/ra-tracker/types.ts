@@ -23,7 +23,14 @@ export const COVERED: PromptStatus[] = ["Asked", "Answered", "Follow up"];
 /** Max session checklist steps (labels live in the catalog, not in code). */
 const MAX_STEPS = 30;
 
-export type CatalogPrompt = { id: string; text: string; adv?: boolean; refs?: string[] };
+export type CatalogPrompt = {
+  id: string;
+  text: string;
+  adv?: boolean;
+  refs?: string[];
+  /** Wording this prompt had before a local rewrite (see the import script). */
+  was?: string;
+};
 export type CatalogGroup = { name?: string; prompts: CatalogPrompt[] };
 export type CatalogTopic = {
   n: number;

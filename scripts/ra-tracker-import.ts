@@ -14,7 +14,10 @@
  *               sessions/<id>.json       { label, date, topics, steps, ord }
  *               confirmations/<id>.json  { text, session, status, ord }
  *   --config  Default .review-content/ra-tracker-config.json:
- *               { owners, steps, reviewSlug, reconcile: { addFromReview[], parkDropped } }
+ *               { owners, steps, reviewSlug,
+ *                 reconcile: { addFromReview[], parkDropped, syncTextFromReview } }
+ *   --rewrites Default .review-content/ra-tracker-rewrites.json (optional):
+ *               { rewrites: { <promptId>: { text, why? } } }
  *
  * Safe to re-run. The catalog is replaced every run (so editing catalog.json
  * and re-running updates topics and prompts). State, sessions, confirmations
@@ -26,6 +29,12 @@
  *     the review page, in the same topic + group, after the same neighbour.
  *   - with reconcile.parkDropped, tracker prompts no longer on the review page
  *     get status "Parked" (only if they have no state yet).
+ *   - with reconcile.syncTextFromReview, every shared prompt takes its text
+ *     from the review page (the reviewed wording wins). A "sent ahead" flag
+ *     there is added to the tracker, but a tracker flag is never removed.
+ *
+ * Rewrites are applied last. Each rewritten prompt keeps the wording it
+ * replaced in `was`, so the tracker can show what changed.
  */
 
 import { readdirSync, existsSync } from "fs";
@@ -42,8 +51,9 @@ type Config = {
   owners: string[];
   steps: [string, string][];
   reviewSlug?: string;
-  reconcile?: { addFromReview?: string[]; parkDropped?: boolean };
+  reconcile?: { addFromReview?: string[]; parkDropped?: boolean; syncTextFromReview?: boolean };
 };
+type Rewrites = { rewrites?: Record<string, { text: string; why?: string }> };
 
 function readDir<T>(dir: string): { id: string; data: T }[] {
   if (!existsSync(dir)) return [];
@@ -117,7 +127,42 @@ async function main() {
         console.log(`+ Added ${pid} from review page at ${addFromReview(topics, review, pid)}`);
       }
       reviewIds = promptIds(review.topics);
+
+      if (cfg.reconcile?.syncTextFromReview) {
+        const byId = new Map(review.topics.flatMap((t) => t.groups.flatMap((g) => g.prompts.map((p) => [p.id, p]))));
+        let changed = 0;
+        for (const t of topics)
+          for (const g of t.groups)
+            for (const p of g.prompts) {
+              const r = byId.get(p.id);
+              if (!r) continue;
+              if (r.text !== p.text || (r.sentAhead && !p.adv)) changed++;
+              p.text = r.text;
+              // "Sent ahead" is the tracker's own record: add it, never remove it.
+              if (r.sentAhead) p.adv = true;
+            }
+        console.log(`~ Synced text from review page (${changed} prompt${changed === 1 ? "" : "s"} changed)`);
+      }
     }
+  }
+
+  // ---- Rewrites (local, gitignored) ----
+  const rewritesFile = arg("--rewrites") ?? ".review-content/ra-tracker-rewrites.json";
+  if (existsSync(rewritesFile)) {
+    const rw = readJson<Rewrites>(rewritesFile).rewrites ?? {};
+    const all = topics.flatMap((t) => t.groups.flatMap((g) => g.prompts));
+    const unknown = Object.keys(rw).filter((id) => !all.some((p) => p.id === id));
+    if (unknown.length) fail(`Rewrites for unknown prompt ids: ${unknown.join(", ")}`);
+    for (const p of all) {
+      const r = rw[p.id];
+      if (!r) continue;
+      if (!r.text?.trim()) fail(`Rewrite for ${p.id} has no text`);
+      if (r.text !== p.text) {
+        p.was = p.text;
+        p.text = r.text;
+      }
+    }
+    console.log(`~ Applied ${Object.keys(rw).length} rewrites from ${rewritesFile}`);
   }
 
   const ids = promptIds(topics);

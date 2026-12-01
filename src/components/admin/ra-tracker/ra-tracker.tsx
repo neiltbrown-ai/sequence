@@ -405,12 +405,18 @@ function PromptRow({
       <div className="ra-row-main">
         <span className="ra-q">{p.text}</span>
         {p.adv && <span className="adm-tag ra-tag">Sent ahead</span>}
+        {p.was && (
+          <span className="adm-tag ra-tag" title={`Was: ${p.was}`}>
+            Reworded
+          </span>
+        )}
         {(p.refs ?? []).map((r) => (
           <span key={r} className="adm-tag ra-tag">
             {r}
           </span>
         ))}
         {onReview === false && <span className="adm-tag ra-tag ra-tag--warn">Not on review page</span>}
+        {p.was && <p className="ra-was">Was: {p.was}</p>}
         {(v?.verdict || v?.note) && (
           <div className="ra-verdict">
             <span className="ra-mono">{reviewer}</span>
