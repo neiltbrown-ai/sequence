@@ -10,6 +10,7 @@ import {
   DiscountIcon,
   NewsletterIcon,
   ReviewIcon,
+  ConversationIcon,
   AiAdvisorIcon,
   BackIcon,
   SettingsIcon,
@@ -29,6 +30,7 @@ const ADMIN_ITEMS: NavItem[] = [
   { href: "/admin/ai", label: "AI & Config", icon: <AiAdvisorIcon /> },
   { href: "/admin/newsletter", label: "Newsletter", icon: <NewsletterIcon /> },
   { href: "/admin/reviews", label: "Reviews", icon: <ReviewIcon /> },
+  { href: "/admin/ra", label: "RA Tracker", icon: <ConversationIcon /> },
 ];
 
 const BOTTOM_ITEMS: NavItem[] = [
